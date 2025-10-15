@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\UserImage;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -15,11 +16,15 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $users = User::factory()->count(10000)->create();
+        $userIds = $users->pluck('id')->toArray();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        UserImage::factory()
+            ->count(100000)
+            ->make()
+            ->each(function ($image) use ($userIds) {
+                $image->user_id = $userIds[array_rand($userIds)];
+                $image->save();
+            });
     }
 }
